@@ -1,0 +1,37 @@
+# Emails a reminder to members who haven't submitted, 2 days and 1 day before a call
+# unlocks (scripts/remind.mjs). Needs these repository secrets:
+#   SUPABASE_SERVICE_KEY  service_role / secret key of the Supabase project
+#   SMTP_USER, SMTP_PASS  the Gmail address + app password already used for login emails
+# Run it by hand from the Actions tab with mode "test" to get the email yourself only.
+name: remind
+on:
+  schedule:
+    - cron: '0 8 * * *'   # 09:00 in Italy in winter, 10:00 in summer
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'test = only the admin gets it · auto = real run'
+        type: choice
+        options: [test, auto]
+        default: test
+permissions:
+  contents: read
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install mail library
+        run: npm install --no-save --no-audit --no-fund nodemailer@6.9.16
+      - name: Send reminders
+        env:
+          SUPABASE_URL: https://odeqxbrkacgkcgmfwqpx.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SITE_URL: https://jumpi00.github.io/mabusy-ex-students-life/
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}
+        run: node scripts/remind.mjs
