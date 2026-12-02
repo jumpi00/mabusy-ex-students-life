@@ -48,12 +48,21 @@ function email({ name, isAdmin, call, days, draft }) {
   const font = "font-family:'Geist Mono',Menlo,Consolas,'Courier New',monospace;";
   const RED = '#e10600';
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light only">
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&display=swap" rel="stylesheet"></head>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Phones: the card uses the whole width so the button fits on one line. */
+  @media only screen and (max-width: 600px) {
+    .outer { padding: 0 !important; }
+    .card { border-width: 3px !important; }
+    .inner { padding: 22px 14px 0 !important; }
+    .cta { font-size: 16px !important; padding: 16px 8px !important; }
+  }
+</style></head>
 <body style="margin:0;padding:0;background:#ffffff;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;"><tr><td style="padding:28px 16px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;${font}color:#000000;border:4px solid ${RED};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;"><tr><td class="outer" style="padding:28px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="card" style="max-width:560px;margin:0 auto;${font}color:#000000;border:4px solid ${RED};">
   <tr><td style="padding:0;"><a href="${link}" target="_blank"><img src="${ASSETS}alarm-${days}.gif" width="560" alt="UPLOAD ALARM: ${days === 1 ? 'last day' : '2 days left'}." style="display:block;width:100%;max-width:560px;height:auto;border:0;"></a></td></tr>
-  <tr><td style="padding:28px 24px 0;">
+  <tr><td class="inner" style="padding:28px 24px 0;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
       <tr><td style="font-size:13px;color:#767676;padding-bottom:14px;">MABusy[ex]Students_life · [${days === 1 ? 'Last call' : 'Reminder'}]</td></tr>
       <tr><td style="font-size:28px;line-height:1.25;padding-bottom:8px;">Hi ${esc(name)}, ${lead}</td></tr>
@@ -61,7 +70,7 @@ function email({ name, isAdmin, call, days, draft }) {
       <tr><td style="font-size:16px;line-height:1.5;padding-bottom:22px;">${state}</td></tr>
       <tr><td style="background:${RED};color:#ffffff;font-size:20px;line-height:1.35;padding:18px 20px;font-weight:500;">⚠ ${threat}</td></tr>
       <tr><td style="padding:24px 0;"><img src="${ASSETS}remind.gif" width="508" alt="Giampi's friends list: everyone has uploaded except you, and the cursor is hovering on Unfriend." style="display:block;width:100%;max-width:508px;height:auto;border:1px solid #000000;"></td></tr>
-      <tr><td style="padding-bottom:28px;"><a href="${link}" target="_blank" style="display:block;text-align:center;${font}font-size:19px;color:#ffffff;background:#000000;text-decoration:none;border:2px solid #000000;padding:18px 20px;">Add my contribution now →</a></td></tr>
+      <tr><td style="padding-bottom:28px;"><a href="${link}" target="_blank" class="cta" style="display:block;text-align:center;white-space:nowrap;${font}font-size:19px;color:#ffffff;background:#000000;text-decoration:none;border:2px solid #000000;padding:18px 20px;">Add my contribution now →</a></td></tr>
       <tr><td style="border-top:1px solid #000000;padding:14px 0 22px;font-size:13px;line-height:1.6;color:#767676;">
         Already done in the meantime? Then ignore this, Giampi still loves you.<br>
         Uploads close when the call unlocks.
