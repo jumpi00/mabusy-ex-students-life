@@ -12,7 +12,7 @@ RED, BLACK, WHITE, YELLOW = (225, 6, 0), (0, 0, 0), (255, 255, 255), (255, 214, 
 f_big = ImageFont.truetype(FONT, 46 * S)
 f_mid = ImageFont.truetype(FONT, 20 * S)
 f_tick = ImageFont.truetype(FONT, 14 * S)
-N = 32                       # frames per loop (70 ms each)
+N = 48                       # frames per loop (70 ms each): ticker moves one full text width per loop
 TAPE_H, STRIPE = 18 * S, 24 * S
 TICK = '  YOUR CONTRIBUTION IS MISSING  ·  GIAMPI IS WATCHING  ·  THIS IS NOT A DRILL  ·'
 
