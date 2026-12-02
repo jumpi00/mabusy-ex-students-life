@@ -413,7 +413,9 @@ body.q-dragging, body.q-dragging * { cursor: grabbing !important; user-select: n
 .grid.edit { grid-template-columns: 1fr; gap: 18px; }
 .grid.edit .item { grid-template-columns: 96px 1fr; grid-template-rows: auto auto 1fr; column-gap: 18px; row-gap: 8px; align-items: start; }
 .grid.edit .item .box { grid-row: 1 / 4; width: 96px; }
-.grid.edit .item .box img { width: 100%; height: auto; display: block; }
+.grid.edit .item .box:not(.pending) { aspect-ratio: auto; display: block; }
+/* Keep the photo's own proportions: no max-height squeezing it into the 4:3 box. */
+.grid.edit .item .box img { width: 100%; height: auto; max-height: none; display: block; object-fit: contain; }
 .grid.edit .item .box.pending { grid-row: auto; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; }
 .grid.edit .cap-in { width: 100%; align-self: end; }
 @media (max-width: 760px) { .grid.edit .item { grid-template-columns: 84px 1fr; column-gap: 14px; } .grid.edit .item .box { width: 84px; } }
