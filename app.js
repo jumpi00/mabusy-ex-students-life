@@ -1,7 +1,7 @@
 // ?demo in the URL swaps in a fake in-memory backend (see demo.js).
 const DEMO = new URLSearchParams(location.search).has('demo');
-const api = DEMO ? await import('./demo.js?v=202612041023') : await import('./api.js?v=202612041023');
-import { SITE_NAME } from './config.js?v=202612041023';
+const api = DEMO ? await import('./demo.js?v=202612041025') : await import('./api.js?v=202612041025');
+import { SITE_NAME } from './config.js?v=202612041025';
 
 const $ = (s, el = document) => el.querySelector(s);
 // While typing in a field, CSS hides the pinned bars on phones so the keyboard doesn't bury the field.
@@ -202,9 +202,10 @@ app.addEventListener('keydown', e => {
 const SELFIE = { id: 'selfie', text: 'A self-portrait, any way you like', type: 'photo', required: true, multiple: false };
 // Recurring, optional: something worth sharing (artist, piece, book…). Added to every new call.
 const SHARE = { id: 'share', text: 'Share something that has stayed with you lately: an artist, a piece, a book, a film, a place. Use the label to say what it is and why.', type: 'link', required: false, multiple: true };
-const MULTI_MAX = 6;
+const MULTI_MAX = 6;   // links per question
+const PHOTO_MAX = 3;   // photos per question: keeps the show short and the archive curated
 const qType = q => q.type || 'text';
-const qMax = q => (q.multiple ? MULTI_MAX : 1);
+const qMax = q => (q.multiple ? PHOTO_MAX : 1);
 const TYPE_LABEL = { text: 'Text', photo: 'Photo', link: 'Link' };
 
 // ── Archive data (only unlocked calls) ─────────────────────────────────────
@@ -635,7 +636,7 @@ async function renderForm(call, root, onProgress = () => {}) {
       input = `
         <div class="grid edit" data-photos="${esc(q.id)}"></div>
         <label class="btn file" data-add="${esc(q.id)}">Add ${q.multiple ? 'photos' : 'photo'}<input type="file" accept="image/*" ${q.multiple ? 'multiple' : ''} aria-describedby="err-${esc(q.id)}"></label>
-        <span class="small muted">${q.multiple ? `up to ${MULTI_MAX}` : 'one photo'}</span>`;
+        <span class="small muted">${q.multiple ? `up to ${PHOTO_MAX}` : 'one photo'}</span>`;
     } else {
       input = `<div data-links="${esc(q.id)}"></div>
         ${q.multiple ? `<button type="button" class="link" data-link-add="${esc(q.id)}">+ Add link</button>` : ''}`;
