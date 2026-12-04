@@ -419,3 +419,6 @@ body.q-dragging, body.q-dragging * { cursor: grabbing !important; user-select: n
 .grid.edit .item .box.pending { grid-row: auto; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; }
 .grid.edit .cap-in { width: 100%; align-self: end; }
 @media (max-width: 760px) { .grid.edit .item { grid-template-columns: 84px 1fr; column-gap: 14px; } .grid.edit .item .box { width: 84px; } }
+
+/* "Add photo(s)" is a <label class="btn">: its text colour must flip on hover like other buttons */
+.field label.btn:hover, .field label.btn:focus-within { background: var(--fg); color: var(--bg); }
