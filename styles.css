@@ -200,8 +200,15 @@ select.line { width: auto; }
 .grid.edit .item { cursor: default; display: grid; gap: 6px; }
 .grid.edit .line { font-size: 12px; }
 .grid.edit .link { justify-self: start; font-size: 12px; }
-.link-row { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
-.link-row .muted { font-size: 12px; width: 24px; flex: none; }
+.link-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--soft); }
+.link-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-bottom: -6px; }
+.lf { display: grid; gap: 2px; min-width: 0; }
+.lf > span { font-size: 12px; color: var(--muted); }
+.lf.wide { grid-column: 1 / -1; }
+.lf .area { margin-top: 4px; font-size: 14px; }
+.link-help { margin: 0 0 14px; max-width: 620px; line-height: 1.5; }
+.link-note { margin-top: 6px !important; color: var(--muted); }
+.say-note { font-size: clamp(15px, 1.6vw, 19px); line-height: 1.4; margin: -4px 0 22px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 .admin .sheet { margin-top: 20px; }
 .admin .sheet a { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -263,7 +270,7 @@ select.line { width: auto; }
   .grid { grid-template-columns: repeat(2, 1fr); gap: 26px 16px; }
   .grid.text { grid-template-columns: 1fr; }
   .meta { grid-template-columns: 110px 1fr; }
-  .link-row { flex-wrap: wrap; }
+  .link-row { grid-template-columns: 1fr; }
   .q-row { grid-template-columns: 56px 1fr; }
   .panel.intro { flex-direction: column; align-items: flex-start; gap: 18px; }
   .panel.intro img, .panel img { height: min(50vh, calc(100dvh - 420px)); }
@@ -278,7 +285,6 @@ select.line { width: auto; }
   .item figcaption { font-size: 12px; }
   .q-opts { grid-column: 2; flex-wrap: wrap; }
   .submit-bar { bottom: 50px; }
-  .link-row .line { flex: 1 1 40%; }
   .bar { gap: 12px; font-size: 13px; }
   .logo { font-size: 15px; }
   .splash img { width: 55vw !important; left: auto !important; }

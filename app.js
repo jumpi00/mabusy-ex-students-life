@@ -1,7 +1,7 @@
 // ?demo in the URL swaps in a fake in-memory backend (see demo.js).
 const DEMO = new URLSearchParams(location.search).has('demo');
-const api = DEMO ? await import('./demo.js?v=202612051838') : await import('./api.js?v=202612051838');
-import { SITE_NAME } from './config.js?v=202612051838';
+const api = DEMO ? await import('./demo.js?v=202612051841') : await import('./api.js?v=202612051841');
+import { SITE_NAME } from './config.js?v=202612051841';
 
 const $ = (s, el = document) => el.querySelector(s);
 // While typing in a field, CSS hides the pinned bars on phones so the keyboard doesn't bury the field.
@@ -201,7 +201,7 @@ app.addEventListener('keydown', e => {
 // { id, text, type: 'text' | 'photo' | 'link', required, multiple }
 const SELFIE = { id: 'selfie', text: 'A self-portrait, any way you like', type: 'photo', required: true, multiple: false };
 // Recurring, optional: something worth sharing (artist, piece, book…). Added to every new call.
-const SHARE = { id: 'share', text: 'Share something that has stayed with you lately: an artist, a piece, a book, a film, a place. Use the label to say what it is and why.', type: 'link', required: false, multiple: true };
+const SHARE = { id: 'share', text: 'Share something that has stayed with you lately: an artist, a piece, a book, a film, a place. Use the note to say what it is and why.', type: 'link', required: false, multiple: true };
 const MULTI_MAX = 6;   // links per question
 const PHOTO_MAX = 3;   // photos per question: keeps the show short and the archive curated
 const qType = q => q.type || 'text';
@@ -662,6 +662,7 @@ const textCard = it => `
 const linkCard = it => `
   <figure class="item txt">
     <p class="body"><a href="${esc(safeHref(it.url))}" target="_blank" rel="noopener">${esc(it.label || hostOf(it.url))} ↗</a></p>
+    ${it.note ? `<p class="body link-note">${esc(it.note)}</p>` : ''}
     <figcaption>${esc(it.caption)}</figcaption>
   </figure>`;
 
@@ -683,7 +684,7 @@ async function renderForm(call, root, onProgress = () => {}) {
     const v = mine?.answers?.[q.id];
     if (qType(q) === 'text') answers[q.id] = typeof v === 'string' ? v : '';
     if (qType(q) === 'link') {
-      answers[q.id] = Array.isArray(v) && v.length ? v.map(l => ({ url: l.url || '', label: l.label || '' })) : [{ url: '', label: '' }];
+      answers[q.id] = Array.isArray(v) && v.length ? v.map(l => ({ url: l.url || '', label: l.label || '', note: l.note || '' })) : [{ url: '', label: '', note: '' }];
     }
   }
 
@@ -698,7 +699,8 @@ async function renderForm(call, root, onProgress = () => {}) {
         <label class="btn file" data-add="${esc(q.id)}">Add ${q.multiple ? 'photos' : 'photo'}<input type="file" accept="image/*" ${q.multiple ? 'multiple' : ''} aria-describedby="err-${esc(q.id)}"></label>
         <span class="small muted">${q.multiple ? `up to ${PHOTO_MAX}` : 'one photo'}</span>`;
     } else {
-      input = `<div data-links="${esc(q.id)}"></div>
+      input = `<p class="small muted link-help">The <b>label</b> is the clickable text everyone will see (empty = the site's name). Use the <b>note</b> to say what it is and why you're sharing it.</p>
+        <div data-links="${esc(q.id)}"></div>
         ${q.multiple ? `<button type="button" class="link" data-link-add="${esc(q.id)}">+ Add link</button>` : ''}`;
     }
     return `
@@ -756,7 +758,7 @@ async function renderForm(call, root, onProgress = () => {}) {
     for (const q of qs) {
       if (qType(q) === 'text' && answers[q.id].trim()) out[q.id] = answers[q.id];
       if (qType(q) === 'link') {
-        const links = answers[q.id].map(l => ({ url: normUrl(l.url), label: l.label.trim() })).filter(l => l.url);
+        const links = answers[q.id].map(l => ({ url: normUrl(l.url), label: l.label.trim(), ...(l.note?.trim() ? { note: l.note.trim() } : {}) })).filter(l => l.url);
         if (links.length) out[q.id] = links;
       }
     }
@@ -798,11 +800,16 @@ async function renderForm(call, root, onProgress = () => {}) {
     const q = qs.find(x => x.id === qid);
     box.innerHTML = answers[qid].map((l, i) => `
       <div class="link-row">
-        <input class="line" data-i="${i}" data-k="url" placeholder="https://…" value="${esc(l.url)}" inputmode="url" aria-label="Link ${i + 1} address" aria-describedby="err-${esc(qid)}">
-        <input class="line" data-i="${i}" data-k="label" placeholder="Label (optional)" value="${esc(l.label)}" aria-label="Link ${i + 1} label">
-        ${q.multiple && answers[qid].length > 1 ? `<button type="button" class="link x" data-rm="${i}" aria-label="Remove link ${i + 1}">×</button>` : ''}
+        ${answers[qid].length > 1 || q.multiple ? `<div class="link-head"><span class="small muted">Link ${i + 1}</span>
+          ${q.multiple && answers[qid].length > 1 ? `<button type="button" class="link small" data-rm="${i}" aria-label="Remove link ${i + 1}">Remove</button>` : ''}</div>` : ''}
+        <label class="lf"><span>Address</span>
+          <input class="line" data-i="${i}" data-k="url" placeholder="https://…" value="${esc(l.url)}" inputmode="url" aria-describedby="err-${esc(qid)}"></label>
+        <label class="lf"><span>Label · what people will see</span>
+          <input class="line" data-i="${i}" data-k="label" placeholder="e.g. Agnes Martin, Untitled #5" value="${esc(l.label)}"></label>
+        <label class="lf wide"><span>Note · what it is, why you're sharing it (optional)</span>
+          <textarea class="area" rows="2" data-i="${i}" data-k="note" placeholder="A few words…">${esc(l.note || '')}</textarea></label>
       </div>`).join('');
-    for (const inp of $$('input', box)) {
+    for (const inp of $$('input, textarea', box)) {
       inp.oninput = () => { answers[qid][inp.dataset.i][inp.dataset.k] = inp.value; recheck(); schedule(); };
     }
     for (const b of $$('[data-rm]', box)) {
@@ -814,7 +821,7 @@ async function renderForm(call, root, onProgress = () => {}) {
   for (const q of qs.filter(q => qType(q) === 'link')) {
     drawLinks(q.id);
     const add = $(`[data-link-add="${CSS.escape(q.id)}"]`, root);
-    if (add) add.onclick = () => { answers[q.id].push({ url: '', label: '' }); drawLinks(q.id); };
+    if (add) add.onclick = () => { answers[q.id].push({ url: '', label: '', note: '' }); drawLinks(q.id); };
   }
 
   // ── Photos
@@ -1455,7 +1462,8 @@ async function startShow(call, together) {
         });
       } else if (qType(q) === 'link') {
         html += `<section class="panel txt">${head}${its.map(it => `
-          <p class="say"><a href="${esc(safeHref(it.url))}" target="_blank" rel="noopener">${esc(it.label || hostOf(it.url))} ↗</a></p>`).join('')}</section>`;
+          <p class="say"><a href="${esc(safeHref(it.url))}" target="_blank" rel="noopener">${esc(it.label || hostOf(it.url))} ↗</a></p>
+          ${it.note ? `<p class="say-note">${esc(it.note)}</p>` : ''}`).join('')}</section>`;
       } else {
         html += `<section class="panel txt">${head}<p class="say">${esc(its[0].body)}</p></section>`;
       }
