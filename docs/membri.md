@@ -100,7 +100,7 @@ Restano invece:
 In **Supabase → SQL Editor**:
 
 ```sql
-truncate public.calls, public.submissions, public.photos, public.call_notes restart identity;
+truncate public.calls, public.submissions, public.photos, public.call_notes, public.call_shots restart identity;
 ```
 
 Svuota le quattro tabelle (call, risposte, foto, summary/transcript) e fa ripartire da 1 la numerazione interna.

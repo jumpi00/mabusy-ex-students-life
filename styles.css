@@ -76,6 +76,16 @@ main { padding: 0 var(--gutter); }
 .note-form .area { width: 100%; margin: 4px 0 16px; }
 .note-form .label label { font-size: inherit; color: inherit; }
 .note-by { margin: -20px 0 0; }
+.shots { margin: 70px 0 -40px; max-width: 760px; }
+.shots .link.file { position: relative; }
+.shots .link.file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.shots .link.file:focus-within { outline: 2px solid var(--fg); outline-offset: 3px; }
+.shots-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; margin-bottom: 8px; }
+.shot { display: grid; gap: 6px; justify-items: start; }
+.shot .item { width: 100%; }
+.shot .box { aspect-ratio: auto; display: block; }
+.shot .box img { width: 100%; height: auto; max-height: none; }
+.shot .item figcaption { text-align: left; }
 .bar .btn.fb-btn { font-size: 12px; line-height: 1.2; padding: 7px 12px; width: auto; }
 .fb-form .field { margin: 18px 0; }
 .fb-form .field label { display: block; margin-bottom: 6px; }

@@ -1,7 +1,7 @@
 // ?demo in the URL swaps in a fake in-memory backend (see demo.js).
 const DEMO = new URLSearchParams(location.search).has('demo');
-const api = DEMO ? await import('./demo.js?v=202612041025') : await import('./api.js?v=202612041025');
-import { SITE_NAME } from './config.js?v=202612041025';
+const api = DEMO ? await import('./demo.js?v=202612051838') : await import('./api.js?v=202612051838');
+import { SITE_NAME } from './config.js?v=202612051838';
 
 const $ = (s, el = document) => el.querySelector(s);
 // While typing in a field, CSS hides the pinned bars on phones so the keyboard doesn't bury the field.
@@ -487,6 +487,7 @@ async function renderUnlocked(call, body) {
       return inner && `<h2 class="label sec">[Q${qi + 1}] ${esc(q.text)}</h2>${inner}`;
     }).join('')}
     ${people.length ? '' : '<p class="muted center">Nobody uploaded anything for this call.</p>'}
+    <section class="shots" id="shots" aria-label="Photos of the call"></section>
     <section class="notes" id="notes" aria-label="Call notes"></section>
     <dl class="meta">
       <dt>No.</dt><dd>${pad(call.number)}</dd>
@@ -508,7 +509,66 @@ async function renderUnlocked(call, body) {
       if (e.target.closest('[data-solo]')) startShow(call, false);
     });
   hydrate();
+  renderShots(call, $('#shots'));
   renderNotes(call, $('#notes'));
+}
+
+// ── Call photos: screenshots of the video call, any member adds them after unlock.
+const SHOTS_MAX = 12;
+async function renderShots(call, root) {
+  if (!root) return;
+  const g = `shots${call.id}`;
+  let shots;
+  try { shots = await api.getShots(call.id); }
+  catch { root.innerHTML = '<p class="small muted">Photos of the call are not available yet.</p>'; return; }
+  const uid = state.session.user.id;
+
+  const draw = (msg = '') => {
+    const items = shots.map(s => {
+      const name = member(s.author_email)?.name || 'Someone';
+      return { ...s, name, caption: `Added by ${name}`, question: 'of the call' };
+    });
+    lbGroups[g] = items;
+    const full = shots.length >= SHOTS_MAX;
+    root.innerHTML = `
+      <div class="note-head">
+        <h2 class="label">[Photos of the call]</h2>
+        ${full ? '' : '<label class="link small file">Add photos<input type="file" accept="image/*" multiple aria-describedby="shots-state"></label>'}
+      </div>
+      ${items.length ? `<div class="grid shots-grid">${items.map((it, i) => `
+        <div class="shot">
+          ${figure(it, g, i)}
+          ${it.user_id === uid || state.me?.is_admin ? `<button type="button" class="link small" data-del="${esc(it.id)}">Remove</button>` : ''}
+        </div>`).join('')}</div>`
+        : '<p class="small muted">No photos yet. Add a screenshot of the call.</p>'}
+      <p class="small muted" id="shots-state" role="status" aria-live="polite">${esc(msg)}</p>`;
+    hydrate(root);
+    const input = $('input[type=file]', root);
+    if (input) input.onchange = () => add([...input.files]);
+    for (const b of $$('[data-del]', root)) b.onclick = () => del(b.dataset.del);
+  };
+
+  const add = async files => {
+    const room = SHOTS_MAX - shots.length;
+    const list = files.slice(0, room);
+    const st = $('#shots-state', root);
+    let failed = 0;
+    for (const [k, f] of list.entries()) {
+      st.textContent = `Uploading ${k + 1} of ${list.length}…`;
+      try { shots.push(await api.uploadShot(call.id, uid, f)); }
+      catch { failed++; }
+    }
+    draw(failed ? `${failed} photo(s) could not be uploaded. Try again.`
+      : files.length > room ? `Only ${room} added: the limit is ${SHOTS_MAX} per call.` : '');
+  };
+
+  const del = async id => {
+    const s = shots.find(x => String(x.id) === id);
+    if (!s || !confirm('Remove this photo?')) return;
+    try { await api.deleteShot(s); shots = shots.filter(x => x !== s); draw('Photo removed.'); }
+    catch (x) { draw(friendly(x)); }
+  };
+  draw();
 }
 
 // ── Call notes: summary + transcript. Any member can write them once the call is unlocked.

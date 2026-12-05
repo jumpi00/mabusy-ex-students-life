@@ -179,4 +179,19 @@ export async function saveNotes(call_id, fields) {
   return later({ ...notes[call_id] });
 }
 
+// Call photos: one screenshot of Call_001, added by Carla.
+let shots = [{ id: 's1', call_id: 901, user_id: 'u-carla', author_email: 'carla@demo',
+  ...img('mabusy-call-001-screen', 1280, 720), created_at: new Date(now - H).toISOString() }];
+let sid = 2;
+export const getShots = id => later(revealed(id) ? shots.filter(s => s.call_id === id).map(s => ({ ...s })) : []);
+export async function uploadShot(call_id, user_id, file) {
+  if (!revealed(call_id)) locked();
+  const url = URL.createObjectURL(file);
+  const [w, h] = await new Promise(r => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.onerror = () => r([4, 3]); i.src = url; });
+  const s = { id: `s${sid++}`, call_id, user_id, author_email: 'giampaolo@demo', path: url, thumb: url, w, h, created_at: new Date().toISOString() };
+  shots.push(s);
+  return later({ ...s });
+}
+export const deleteShot = async s => { shots = shots.filter(x => x.id !== s.id); };
+
 export const signedUrls = async paths => Object.fromEntries(paths.map(p => [p, p]));
