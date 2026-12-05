@@ -438,3 +438,6 @@ body.q-dragging, body.q-dragging * { cursor: grabbing !important; user-select: n
 
 /* "Add photo(s)" is a <label class="btn">: its text colour must flip on hover like other buttons */
 .field label.btn:hover, .field label.btn:focus-within { background: var(--fg); color: var(--bg); }
+.ans-form { display: grid; gap: 10px; }
+.ans-form .area { font-size: 13px; }
+.item.txt .ans-edit { font-size: 12px; color: var(--fg); vertical-align: baseline; }

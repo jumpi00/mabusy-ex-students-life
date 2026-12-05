@@ -1,7 +1,7 @@
 // ?demo in the URL swaps in a fake in-memory backend (see demo.js).
 const DEMO = new URLSearchParams(location.search).has('demo');
-const api = DEMO ? await import('./demo.js?v=202612051841') : await import('./api.js?v=202612051841');
-import { SITE_NAME } from './config.js?v=202612051841';
+const api = DEMO ? await import('./demo.js?v=202612051900') : await import('./api.js?v=202612051900');
+import { SITE_NAME } from './config.js?v=202612051900';
 
 const $ = (s, el = document) => el.querySelector(s);
 // While typing in a field, CSS hides the pinned bars on phones so the keyboard doesn't bury the field.
@@ -220,7 +220,7 @@ async function loadArchive(callId) {
     const name = nameOf(s.author_email), p = pad(call.number), n = slug(name);
     (call.questions || []).forEach((q, qi) => {
       const v = s.answers?.[q.id];
-      const base = { call, email: s.author_email, name, qid: q.id, qi, question: q.text };
+      const base = { call, email: s.author_email, uid: s.user_id, name, qid: q.id, qi, question: q.text };
       if (qType(q) === 'text' && typeof v === 'string' && v.trim()) {
         out.text.push({ ...base, body: v.trim(), caption: `${p}_q${qi + 1}_${n}` });
       } else if (qType(q) === 'link' && Array.isArray(v)) {
@@ -654,11 +654,60 @@ async function renderNotes(call, root) {
   draw();
 }
 
-const textCard = it => `
-  <figure class="item txt">
+// Text answers can be fixed after the unlock: your own, or anyone's if you're the admin.
+const ansItems = new Map();
+const canEditAnswer = it => !!state.me && (state.me.is_admin || it.uid === state.session?.user?.id);
+const textCard = it => {
+  const key = `${it.call.id}|${it.uid}|${it.qid}`;
+  const edit = it.uid && canEditAnswer(it);
+  if (edit) ansItems.set(key, it);
+  return `
+  <figure class="item txt" data-ans="${esc(key)}">
     <p class="body">${esc(it.body)}</p>
-    <figcaption>${esc(it.caption)}</figcaption>
+    <figcaption>${esc(it.caption)}${edit ? ` · <button type="button" class="link small ans-edit" data-ans-edit>Edit</button>` : ''}</figcaption>
   </figure>`;
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ans-edit]');
+  if (!b) return;
+  const fig = b.closest('[data-ans]');
+  const it = ansItems.get(fig.dataset.ans);
+  if (!it) return;
+  const body = $('.body', fig), cap = $('figcaption', fig);
+  const capHtml = cap.innerHTML;
+  body.hidden = true; cap.hidden = true;
+  const form = document.createElement('form');
+  form.className = 'ans-form';
+  form.innerHTML = `
+    <textarea class="area" rows="5" aria-label="Edit ${esc(it.name)}'s answer to: ${esc(it.question)}">${esc(it.body)}</textarea>
+    <div class="row">
+      <button type="submit" class="btn">Save</button>
+      <button type="button" class="link" data-cancel>Cancel</button>
+      <span class="small muted" role="status" aria-live="polite"></span>
+    </div>`;
+  fig.insertBefore(form, cap);
+  const area = $('textarea', form), st = $('[role=status]', form);
+  area.focus();
+  const close = () => { form.remove(); body.hidden = false; cap.hidden = false; cap.innerHTML = capHtml; $('[data-ans-edit]', cap)?.focus(); };
+  $('[data-cancel]', form).onclick = close;
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    const value = area.value.trim();
+    if (!value) { st.textContent = 'The answer can’t be empty.'; return; }
+    const btn = $('button[type=submit]', form);
+    btn.disabled = true; st.textContent = 'Saving…';
+    try {
+      await api.editAnswer(it.call.id, it.uid, it.qid, value);
+      it.body = value;
+      body.textContent = value;
+      close();
+    } catch (x) {
+      st.textContent = friendly(x);
+      btn.disabled = false;
+    }
+  };
+});
 const linkCard = it => `
   <figure class="item txt">
     <p class="body"><a href="${esc(safeHref(it.url))}" target="_blank" rel="noopener">${esc(it.label || hostOf(it.url))} ↗</a></p>

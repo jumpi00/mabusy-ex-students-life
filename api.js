@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612051841';
-import { processImage, extFor } from './image.js?v=202612051841';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=202612051900';
+import { processImage, extFor } from './image.js?v=202612051900';
 
 // Implicit flow: the magic link works even when opened on another device/browser.
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -55,6 +55,17 @@ export const callProgress = (callId) => sb.rpc('call_progress', { cid: callId })
 export async function saveSubmission(callId, userId, fields) {
   const row = { call_id: callId, user_id: userId, ...fields, updated_at: new Date().toISOString() };
   return sb.from('submissions').upsert(row, { onConflict: 'call_id,user_id' }).select().single().then(ok);
+}
+
+// After the unlock: change one text answer (yours, or anyone's if you're the admin).
+export async function editAnswer(callId, userId, questionId, value) {
+  const row = await sb.from('submissions').select('answers')
+    .eq('call_id', callId).eq('user_id', userId).single().then(ok);
+  const answers = { ...(row.answers || {}), [questionId]: value };
+  const saved = await sb.from('submissions').update({ answers, updated_at: new Date().toISOString() })
+    .eq('call_id', callId).eq('user_id', userId).select('answers').maybeSingle().then(ok);
+  if (!saved) throw new Error('You can only edit your own answers.');
+  return saved.answers;
 }
 
 async function uploadPair(callId, userId, file) {

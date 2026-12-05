@@ -134,6 +134,12 @@ export const callProgress = id => later(members.map(m => {
 }));
 
 // ── Writes ──
+export async function editAnswer(call_id, user_id, qid, value) {
+  if (!revealed(call_id)) locked();
+  const s = subs.find(x => x.call_id === call_id && x.user_id === user_id);
+  s.answers = { ...s.answers, [qid]: value };
+  return later({ ...s.answers });
+}
 export async function saveSubmission(call_id, user_id, fields) {
   if (!accepting(call_id)) locked();
   const old = subs.find(s => s.call_id === call_id && s.user_id === user_id) || { submitted_at: null };
